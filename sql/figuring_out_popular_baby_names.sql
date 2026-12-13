@@ -19,4 +19,32 @@ SELECT
 FROM baby_names;
 -- The result confirms that the maximum number is an outlier, because 75% of our data is 29 below - that is 3/4 of our data
 
--- 
+-- Outlier or bluckbuster name?
+
+-- Retrieves the top 5 popular names regardless of gender
+SELECT
+	name popular_name,
+	SUM(births) name_birth_total
+FROM baby_names
+GROUP BY popular_name
+ORDER BY name_birth_total DESC
+LIMIT 5;
+
+-- Retrieves the top 5 popular names per gender
+WITH names_ranked AS (
+	SELECT
+		name popular_names,
+		gender baby_gender,
+		SUM(births) AS total_birth_count,
+		RANK() OVER (PARTITION BY gender ORDER BY SUM(births) DESC) rank_num
+	FROM baby_names
+	GROUP BY popular_names, baby_gender
+)
+SELECT
+	rank_num,
+	popular_names,
+	baby_gender,
+	total_birth_count
+FROM names_ranked
+WHERE rank_num <= 5
+ORDER BY baby_gender, total_birth_count DESC;
