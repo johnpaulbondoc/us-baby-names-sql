@@ -58,7 +58,9 @@ WITH names_ranked AS (
 		name popular_names,
 		gender baby_gender,
 		SUM(births) AS total_birth_count,
-		RANK() OVER (PARTITION BY gender ORDER BY SUM(births) DESC) rank_num
+		RANK() OVER (
+			PARTITION BY gender 
+			ORDER BY SUM(births) DESC) rank_num
 	FROM baby_names
 	GROUP BY popular_names, baby_gender
 )
@@ -77,8 +79,7 @@ SELECT
     SUM(births) yearly_birth,
     SUM(SUM(births)) OVER (
         PARTITION BY name
-        ORDER BY year
-    ) running_births,
+        ORDER BY year) running_births,
     year birth_year
 FROM baby_names
 WHERE name IN ('Jessica', 'Michael')
