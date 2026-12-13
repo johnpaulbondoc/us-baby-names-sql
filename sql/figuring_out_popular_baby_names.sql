@@ -19,7 +19,29 @@ SELECT
 FROM baby_names;
 -- The result confirms that the maximum number is an outlier, because 75% of our data is 29 below - that is 3/4 of our data
 
--- Outlier or bluckbuster name?
+-- Top 3 poopular names by decade
+WITH decade_count AS (
+	SELECT
+		name baby_name,
+		gender baby_gender,
+		CONCAT(FLOOR(year / 10) * 10, 's') year_decade,
+		SUM(births) name_count,
+		RANK() OVER (
+			PARTITION BY CONCAT(FLOOR(year / 10) * 10, 's'),
+			gender
+			ORDER BY SUM(births) DESC) rank_num
+	FROM baby_names
+	GROUP BY baby_name, baby_gender, year_decade
+)
+SELECT
+	baby_name,
+	baby_gender,
+	year_decade,
+	name_count,
+	rank_num
+FROM decade_count
+WHERE rank_num <= 3
+ORDER BY baby_gender, year_decade, name_count DESC;
 
 -- Retrieves the top 5 popular names regardless of gender
 SELECT
@@ -48,3 +70,26 @@ SELECT
 FROM names_ranked
 WHERE rank_num <= 5
 ORDER BY baby_gender, total_birth_count DESC;
+
+-- Top 1 Names (Jessica and Michael) Performance from 1980 - 2009
+SELECT
+    name baby_name,
+    SUM(births) yearly_birth,
+    SUM(SUM(births)) OVER (
+        PARTITION BY name
+        ORDER BY year
+    ) running_births,
+    year birth_year
+FROM baby_names
+WHERE name IN ('Jessica', 'Michael')
+GROUP BY name, birth_year
+ORDER BY baby_name, birth_year;
+
+-- So, who was the outlier or the blockbuster?
+SELECT
+	*
+FROM baby_names
+WHERE births = (
+	SELECT 
+		MAX(births) FROM baby_names
+	);
