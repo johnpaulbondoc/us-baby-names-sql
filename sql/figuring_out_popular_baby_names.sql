@@ -178,3 +178,4 @@ FROM changes
 WHERE yr_diff IS NOT NULL
 ORDER BY jump_size DESC
 LIMIT 10;
+
