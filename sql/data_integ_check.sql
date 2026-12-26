@@ -19,7 +19,7 @@ SELECT
 	COUNT(*) baby_total_row_count
 FROM baby_names
 GROUP BY birth_state, baby_name, baby_gender, birth_year
-HAVING COUNT(*) > 2;
+HAVING COUNT(*) > 1;
 
 -- Retrieves the first 5 rows from the table
 SELECT

@@ -9,18 +9,16 @@ WITH names_rank_per_region AS (
             PARTITION BY r.region
             ORDER BY SUM(bn.births) DESC
         ) name_rank,
-        r.state,
         r.region
     FROM baby_names bn
     JOIN regions r
         ON bn.state = r.state
-    GROUP BY bn.name, r.state, r.region
+    GROUP BY bn.name, r.region
 )
 SELECT
     name_rank,
     baby_name,
     name_count,
-    state,
     region
 FROM names_rank_per_region
 WHERE name_rank <= 3
